@@ -45,6 +45,7 @@ jobs:
           python3 course-source/french_course/build.py
           cp course-source/french_course/french_course.sqlite french_course/french_course.sqlite
           python3 web/export_course.py
+          python3 course-source/french_course/export_practice.py web/data/practice
       - name: Cache the French neural clips
         id: audio-cache
         uses: actions/cache@v4
@@ -52,6 +53,29 @@ jobs:
           path: web/audio
           restore-keys: parole-audio-v1-
           key: parole-audio-v1-${{ hashFiles('web/generate_pronunciation.py', 'french_course/french_course.sqlite') }}
+      - name: Reuse published audio when the runner cache is empty
+        run: |
+          python3 - <<'PYVOICE'
+          import concurrent.futures, json, re, urllib.request
+          from pathlib import Path
+          out=Path('web/audio')
+          if not (out/'index.json').is_file():
+              base='https://aman-astromean.github.io/french-learning-app/audio/'
+              try:
+                  with urllib.request.urlopen(base+'index.json',timeout=20) as r: index=json.load(r)
+                  assert index.get('voice')=='ff_siwis'
+                  names=set(index['clips'].values())
+                  assert all(re.fullmatch(r'[a-f0-9]{24}\.mp3',name) for name in names)
+                  out.mkdir(parents=True,exist_ok=True)
+                  def fetch(name):
+                      with urllib.request.urlopen(base+name,timeout=20) as r: audio=r.read()
+                      (out/name).write_bytes(audio)
+                  with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool: list(pool.map(fetch,names))
+                  (out/'index.json').write_text(json.dumps(index,ensure_ascii=False))
+                  print('Preserved published French clips:',len(names))
+              except Exception as exc:
+                  print('Published audio could not be reused:',exc)
+          PYVOICE
       - name: Generate French pronunciation audio
         timeout-minutes: 40
         env:
@@ -60,7 +84,7 @@ jobs:
           PIP_DEFAULT_TIMEOUT: '20'
           PIP_RETRIES: '2'
         run: |
-          if [ "${{ steps.audio-cache.outputs.cache-hit }}" = true ] && [ -s web/audio/index.json ]; then exit 0; fi
+          if [ -s web/audio/index.json ]; then exit 0; fi
           rm -f web/audio/index.json
           trap 'if [ ! -s web/audio/index.json ]; then rm -rf web/audio; fi' EXIT
           python3 -m venv "$RUNNER_TEMP/parole-voice"

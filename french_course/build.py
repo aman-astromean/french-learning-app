@@ -8,6 +8,7 @@ from conversation_growth import apply as apply_conversation_growth, apply_extra 
 from complete_content import apply as apply_completed_content
 from sentence_building import apply as apply_sentence_building
 from weekly_enrichment import apply as apply_weekly_enrichment
+from practice_content import apply as apply_practice
 ROOT=Path(__file__).resolve().parent
 DB=ROOT/'french_course.sqlite'
 # Build in memory and publish only the validated snapshot. Readers must never
@@ -156,6 +157,7 @@ apply_third_conversation_growth(conn)
 apply_completed_content(conn)
 apply_sentence_building(conn)
 apply_weekly_enrichment(conn)
+apply_practice(conn)
 conn.commit()
 checks={
 'levels':7,'units':60,'lessons':420,'learn_lessons':360,'review_lessons':60,'grammar_topics':360,'alphabet':26,'numbers':101,'conversation_words':3000,'reference_notes':67,'voice_integrations':1,'content_sources':8,'sentence_patterns':80,'sentence_tasks':160,'vocabulary_pronunciation':3000}

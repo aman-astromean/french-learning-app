@@ -10,3 +10,10 @@
 - Added layered cards, drag feedback and directional transitions. Tap still reveals the translation; motion is reduced when requested by the device.
 - Refreshed surfaces, progress, controls and heading hierarchy with lavender, pink and dark plum. Uses the Apple system font where available with system fallbacks.
 - Established front-end as the UI branch. Pages publishes it with course data built from main.
+
+## 2026-11-25 · Interactive Practice
+
+- Added Practice to sidebar and mobile navigation with A0–C2 level and topic selection.
+- Added visual choices, typed gaps, true/false, matching and tap-to-order model sentences.
+- Added instant explanations, hints, first-pass results, mistake-only review and browser-local best scores.
+- Includes 145 sets: original mixed-skill practice plus project-authored sentence and reading activities.

@@ -37,4 +37,5 @@ assert.equal(plays.length,2);
 assert.match(status.textContent,/not available yet/);
 assert.equal(deviceCalls,0);
 stopPronunciation();
+assert.equal(status.textContent,'');
 console.log('Duplicate phrases, distinct meanings, neural playback, stop, index refresh and missing-audio behaviour passed.');

@@ -28,7 +28,7 @@ export function stopPronunciation() {
   active = undefined;
   if (previous?.audio) previous.audio.pause();
   previous?.button.setAttribute('aria-pressed', 'false');
-  if (previous) message('');
+  message('');
 }
 
 export async function playPronunciation(button) {

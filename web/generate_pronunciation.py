@@ -57,6 +57,21 @@ def targets(db):
 
 
 def main():
+    with sqlite3.connect(HERE.parent/'french_course/french_course.sqlite') as db:
+        phrases = targets(db)
+    shards=int(os.environ.get('AUDIO_SHARDS','1'))
+    shard=int(os.environ.get('AUDIO_SHARD','0'))
+    assert 0 <= shard < shards
+    phrases=[t for t in phrases if int(hashlib.sha256(t.encode()).hexdigest(),16)%shards==shard]
+    out = HERE/'audio'
+    out.mkdir(exist_ok=True)
+    cached={text:hashlib.sha256(f'{REVISION}\n{VOICE}\n{text}'.encode()).hexdigest()[:24]+'.mp3' for text in phrases}
+    if all((out/name).is_file() and (out/name).stat().st_size>100 for name in cached.values()):
+        (out/'index.json').write_text(json.dumps({'locale':'fr-FR','model':MODEL,'revision':REVISION,'voice':VOICE,'clips':cached},ensure_ascii=False)+'\n',encoding='utf-8')
+        print(f'Validated {len(cached)} cached clips; no model execution required')
+        return
+    if os.environ.get('AUDIO_VERIFY_CACHE')=='1':
+        raise SystemExit(1)
     import numpy as np
     import torch
     from huggingface_hub import hf_hub_download
@@ -67,14 +82,6 @@ def main():
     def download(filename):
         return hf_hub_download(MODEL, filename, revision=REVISION)
 
-    with sqlite3.connect(HERE.parent/'french_course/french_course.sqlite') as db:
-        phrases = targets(db)
-    shards=int(os.environ.get('AUDIO_SHARDS','1'))
-    shard=int(os.environ.get('AUDIO_SHARD','0'))
-    assert 0 <= shard < shards
-    phrases=[t for t in phrases if int(hashlib.sha256(t.encode()).hexdigest(),16)%shards==shard]
-    out = HERE/'audio'
-    out.mkdir(exist_ok=True)
     clips = {}
     model = KModel(repo_id=MODEL, config=download('config.json'), model=download('kokoro-v1_0.pth')).eval()
     voice = torch.load(download(f'voices/{VOICE}.pt'), map_location='cpu', weights_only=True)

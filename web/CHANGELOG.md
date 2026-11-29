@@ -23,3 +23,10 @@
 - Empty dictionary search now shows the complete word bank in French alphabetical order.
 - More entries appear as the word list scrolls, with a Show more fallback.
 - Desktop search stays in a sticky side rail; Back to first words clears search and returns to the first batch.
+
+## 2026-11-29 · Unlock the flashcard library
+
+- All French-facing cards are available from every level without lesson-progress restrictions.
+- Added alphabetical browsing, A–Z first-letter filters and French/English search.
+- Added incremental list scrolling, a Show more fallback, and Back to first cards.
+- Preserved stacked review, swipe, Previous/Next and remembered-card tracking.

@@ -21,6 +21,7 @@ export function prepareLookup([key,word,meaning,ipa,shard,tag,forms]) {
 
 export function searchReference(entries, query, kind) {
   const q=normalizeLookup(query);
+  if(!q && kind==='dictionary') return [...entries].sort((a,b)=>compareFr.compare(a.word,b.word));
   if(!q) return sample[kind].map(word=>entries.find(entry=>entry.word===word)).filter(Boolean);
   const exact=String(query).normalize('NFC').trim().toLowerCase();
   const en=q.replace(/^to /,'');
@@ -54,6 +55,15 @@ function byTense(rows) {
 export function createReferenceView(e, listen, icon) {
   const sessions=Object.fromEntries(Object.keys(referenceLabels).map(k=>[k,{query:'',limit:pageSize,selected:'',entries:null,error:false,detailRequest:0}]));
   const shards=new Map();
+  let observer;
+  function watch(kind){
+    observer?.disconnect();
+    const section=root(kind), marker=section?.querySelector('[data-ref-more]');
+    if(kind!=='dictionary'||!marker||!window.IntersectionObserver)return;
+    const list=section.querySelector('.reference-results');
+    observer=new window.IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting)&&document.contains(marker)){more(kind,false);}},{root:list,rootMargin:'0px 0px 80px 0px'});
+    observer.observe(marker);
+  }
   const root=kind=>document.querySelector(`[data-reference-view="${kind}"]`);
   const pane=kind=>root(kind)?.querySelector('[data-ref-detail]');
 
@@ -65,12 +75,14 @@ export function createReferenceView(e, listen, icon) {
 
   function screen(kind) {
     const label=referenceLabels[kind], verb=kind==='verbs';
-    return `<section class="reference-page" data-reference-view="${kind}"><div class="page-title-row"><div><div class="eyebrow">French reference</div><h1>${label}</h1><p>${verb?'Find a verb and see how it changes across moods and tenses.':'Look up a word, hear it, and see how to use it in a sentence.'}</p></div></div><div class="reference-grid"><section class="card reference-search"><form data-ref-search="${kind}" role="search" aria-label="Search ${label}"><label for="ref-query">${verb?'Find a verb':'Find a word'}</label><div class="reference-input">${icon('search')}<input id="ref-query" type="search" maxlength="120" autocomplete="off" spellcheck="false" placeholder="${verb?'Try être, suis, or to eat':'Try cheval, chevaux, or horse'}" value="${e(sessions[kind].query)}"></div></form><p class="reference-count" role="status" data-ref-count></p><div data-ref-results></div></section><section class="card reference-detail" id="ref-detail" aria-label="${verb?'Verb details':'Word details'}" data-ref-detail></section></div></section>`;
+    return `<section class="reference-page" data-reference-view="${kind}"><div class="page-title-row"><div><div class="eyebrow">French reference</div><h1>${label}</h1><p>${verb?'Find a verb and see how it changes across moods and tenses.':'Look up a word, hear it, and see how to use it in a sentence.'}</p></div></div><div class="reference-grid"><section class="card reference-search"><div class="reference-search-sticky"><form data-ref-search="${kind}" role="search" aria-label="Search ${label}"><label for="ref-query">${verb?'Find a verb':'Find a word'}</label><div class="reference-input">${icon('search')}<input id="ref-query" type="search" maxlength="120" autocomplete="off" spellcheck="false" placeholder="${verb?'Try être, suis, or to eat':'Try cheval, chevaux, or horse'}" value="${e(sessions[kind].query)}"></div></form>${verb?'':'<button type="button" class="secondary-button dictionary-reset" data-action="ref-reset">↑ Back to first words</button>'}</div><p class="reference-count" role="status" data-ref-count></p><div data-ref-results></div></section><section class="card reference-detail" id="ref-detail" aria-label="${verb?'Verb details':'Word details'}" data-ref-detail></section></div></section>`;
   }
 
   function updateResults(kind) {
     const section=root(kind), s=sessions[kind];
     if(!section)return;
+    const oldList=section.querySelector('.reference-results');
+    const scrollTop=oldList?.scrollTop||0;
     const results=section.querySelector('[data-ref-results]'), count=section.querySelector('[data-ref-count]');
     if(!s.entries){
       count.textContent=s.error?'Could not load the reference.':'Loading search…';
@@ -78,8 +90,11 @@ export function createReferenceView(e, listen, icon) {
       return;
     }
     const hits=searchReference(s.entries,s.query,kind), querying=!!normalizeLookup(s.query);
-    count.textContent=querying?`${hits.length.toLocaleString()} ${hits.length===1?'match':'matches'}`:`Try a popular ${kind==='verbs'?'verb':'word'} · ${s.entries.length.toLocaleString()} available`;
-    results.innerHTML=hits.length?`<ul class="reference-results">${hits.slice(0,s.limit).map(item=>`<li><button type="button" class="reference-result" data-action="ref-select" data-key="${item.key}" aria-controls="ref-detail" ${s.selected===item.key?'aria-current="true"':''}><span><strong lang="fr">${e(item.word)}</strong><small>${e(item.meaning)}</small></span><span class="badge neutral">${e(item.tag)}</span></button></li>`).join('')}</ul>${hits.length>s.limit?'<button type="button" class="secondary-button reference-more" data-action="ref-more">Show more results</button>':''}`:'<p class="reference-empty">No results. Try a shorter spelling, the infinitive, or an English meaning.</p>';
+    count.textContent=querying?`${hits.length.toLocaleString()} ${hits.length===1?'match':'matches'}`:kind==='dictionary'?`A–Z · Showing ${Math.min(s.limit,hits.length)} of ${hits.length.toLocaleString()} words`:`Try a popular verb · ${s.entries.length.toLocaleString()} available`;
+    results.innerHTML=hits.length?`<ul class="reference-results">${hits.slice(0,s.limit).map(item=>`<li><button type="button" class="reference-result" data-action="ref-select" data-key="${item.key}" aria-controls="ref-detail" ${s.selected===item.key?'aria-current="true"':''}><span><strong lang="fr">${e(item.word)}</strong><small>${e(item.meaning)}</small></span><span class="badge neutral">${e(item.tag)}</span></button></li>`).join('')}${kind==='dictionary'&&hits.length>s.limit?'<li data-ref-more class="dictionary-sentinel" aria-hidden="true">More words below…</li>':''}</ul>${hits.length>s.limit?'<button type="button" class="secondary-button reference-more" data-action="ref-more">Show more results</button>':''}`:'<p class="reference-empty">No results. Try a shorter spelling, the infinitive, or an English meaning.</p>';
+    const newList=section.querySelector('.reference-results');
+    if(newList)newList.scrollTop=scrollTop;
+    watch(kind);
   }
 
   function related(view,key,label) {
@@ -151,10 +166,11 @@ export function createReferenceView(e, listen, icon) {
   }
 
   function query(kind,value){const s=sessions[kind];s.query=value;s.limit=pageSize;updateResults(kind);}
-  function more(kind){sessions[kind].limit+=pageSize;updateResults(kind);root(kind)?.querySelector('.reference-results li:nth-child('+ (sessions[kind].limit-pageSize+1) +') button')?.focus();}
+  function more(kind,focus=true){sessions[kind].limit+=pageSize;updateResults(kind);if(focus)root(kind)?.querySelector('.reference-results li:nth-child('+ (sessions[kind].limit-pageSize+1) +') button')?.focus();}
   function select(kind,key){sessions[kind].selected=key;updateResults(kind);void showDetail(kind,true);}
   function first(kind){const s=sessions[kind];const result=searchReference(s.entries||[],s.query,kind)[0];if(result)select(kind,result.key);}
   function jump(kind,key){const s=sessions[kind];s.query='';s.limit=pageSize;s.selected=key;}
+  function reset(kind){const s=sessions[kind];s.query='';s.limit=pageSize;s.selected='';const section=root(kind);const input=section?.querySelector('#ref-query');if(input){input.value='';input.focus({preventScroll:true});}const list=section?.querySelector('.reference-results');if(list)list.scrollTop=0;updateResults(kind);void showDetail(kind);section?.scrollIntoView({block:'start'});}
   function retry(kind){sessions[kind].error=false;void mount(kind);}
-  return {screen,mount,query,more,select,first,jump,retry,retryDetail:kind=>void showDetail(kind,true)};
+  return {screen,mount,query,more,select,first,jump,retry,reset,retryDetail:kind=>void showDetail(kind,true)};
 }

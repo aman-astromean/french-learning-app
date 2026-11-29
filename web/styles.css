@@ -170,3 +170,12 @@
 .practice-hint{padding:12px;border-left:3px solid var(--accent);background:var(--accent-soft)}
 @media(max-width:800px){.mobile-nav{flex-wrap:wrap}.mobile-nav button{flex:1 1 13%;font-size:9px;min-height:51px}.practice-match label{grid-template-columns:1fr}.practice-catalog{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.practice-pack{transition:none}.practice-pack:hover{transform:none}}
+
+/* Dictionary browsing: a persistent search rail and a scrollable A–Z list. */
+[data-reference-view="dictionary"] .reference-search{position:sticky;top:85px;max-height:calc(100dvh - 115px);display:flex;flex-direction:column}
+[data-reference-view="dictionary"] .reference-search-sticky{flex-shrink:0;background:var(--surface);z-index:1}
+[data-reference-view="dictionary"] [data-ref-results]{min-height:0;overflow:hidden}
+[data-reference-view="dictionary"] .reference-results{max-height:min(55dvh,560px);overscroll-behavior:contain}
+.dictionary-reset{width:100%;margin-top:10px;min-height:44px;font-size:.82rem}
+.dictionary-sentinel{text-align:center;padding:12px;color:var(--sub);font-size:.8rem}
+@media(max-width:1050px){[data-reference-view="dictionary"] .reference-search{position:relative;top:auto;max-height:none}[data-reference-view="dictionary"] .reference-results{max-height:300px}}

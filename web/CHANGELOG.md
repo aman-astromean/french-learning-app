@@ -17,3 +17,9 @@
 - Added visual choices, typed gaps, true/false, matching and tap-to-order model sentences.
 - Added instant explanations, hints, first-pass results, mistake-only review and browser-local best scores.
 - Includes 145 sets: original mixed-skill practice plus project-authored sentence and reading activities.
+
+## 2026-11-29 · Browse the dictionary
+
+- Empty dictionary search now shows the complete word bank in French alphabetical order.
+- More entries appear as the word list scrolls, with a Show more fallback.
+- Desktop search stays in a sticky side rail; Back to first words clears search and returns to the first batch.

@@ -30,3 +30,10 @@
 - Added alphabetical browsing, A–Z first-letter filters and French/English search.
 - Added incremental list scrolling, a Show more fallback, and Back to first cards.
 - Preserved stacked review, swipe, Previous/Next and remembered-card tracking.
+
+## 2026-11-29 · Remove repeated flashcards
+
+- Display identical French/English card pairs only once across lessons.
+- Ignore cosmetic differences in case, whitespace and apostrophe style.
+- Preserve accents, punctuation, different translations and explicit context differences.
+- Keep original lesson cards and learner history unchanged.

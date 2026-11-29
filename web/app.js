@@ -1,3 +1,4 @@
+import {uniqueFlashcards} from './flashcard-library.js';
 import {loadPronunciation, playPronunciation, stopPronunciation} from './pronunciation.js';
 import {createReferenceView, referenceLabels} from './reference.js';
 import {createPractice} from './practice.js';
@@ -50,7 +51,7 @@ async function showDeck(){
     cardLibrary.loading=true;render();
     try{
       await Promise.all(state.catalog.levels.map(l=>ensureContent(state.catalog.lessons.find(d=>unitFor(d.day_number)?.level_code===l.code).day_number)));
-      cardLibrary.all=Object.values(state.content).flatMap(d=>d.cards||[]).filter(c=>c.direction==='fr_en').sort((a,b)=>cardSort.compare(a.front,b.front)||a.id-b.id);
+      cardLibrary.all=uniqueFlashcards(Object.values(state.content).flatMap(d=>d.cards||[]).filter(c=>c.direction==='fr_en')).sort((a,b)=>cardSort.compare(a.front,b.front)||a.id-b.id);
       filterCards();
     }catch{cardLibrary.error='Could not load all flashcards. Try again.';}
     finally{cardLibrary.loading=false;}

@@ -14,3 +14,6 @@ jobs:
           for file in web/*.js; do
             node --input-type=module --check < "$file"
           done
+
+      - name: Check flashcard and audio regressions
+        run: node web/test-library-audio.mjs

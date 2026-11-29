@@ -35,9 +35,25 @@ def targets(db):
         'SELECT form FROM conjugation_variants',
         'SELECT form FROM verb_participles',
         'SELECT form FROM pronominal_conjugations',
+        'SELECT value FROM pronominal_conjugations, json_each(pronominal_conjugations.variants_json)',
 
     )
-    return sorted({normalize(text) for query in queries for (text,) in db.execute(query) if text.strip() and '/' not in text})
+    texts={normalize(text) for query in queries for (text,) in db.execute(query) if text.strip() and '/' not in text}
+    # Include every published reference-panel playback string, including original
+    # examples assembled by export_reference.py rather than stored in SQLite.
+    for path in (HERE/'data/reference').glob('*-*.json'):
+        for record in json.loads(path.read_text()).values():
+            values=[record.get('word','')]
+            values += [x['fr'] for x in record.get('examples',[])]
+            values += [x['example_fr'] for x in record.get('patterns',[])]
+            for field in ('forms','variants','participles','inflections'):
+                for value in record.get(field,[]):
+                    if isinstance(value,list): values.append(value[3])
+                    else:
+                        values.append(value.get('form',''))
+                        values.extend(value.get('variants',[]))
+            texts.update(normalize(v) for v in values if v.strip() and '/' not in v)
+    return sorted(texts)
 
 
 def main():

@@ -1,3 +1,4 @@
+import {checkAppUpdate} from './app-update.js';
 import {uniqueFlashcards} from './flashcard-library.js';
 import {loadPronunciation, playPronunciation, stopPronunciation} from './pronunciation.js';
 import {createReferenceView, referenceLabels} from './reference.js';
@@ -153,3 +154,6 @@ app.addEventListener('scroll',event=>{
  if(!list.classList?.contains('card-browse-list')||cardLibrary.limit>=state.deck.length||list.scrollHeight-list.scrollTop-list.clientHeight>60)return;
  const top=list.scrollTop;cardLibrary.limit+=24;render();const next=app.querySelector('.card-browse-list');if(next)next.scrollTop=top;
 },true);
+
+setInterval(checkAppUpdate,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)void checkAppUpdate()});

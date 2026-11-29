@@ -43,3 +43,9 @@
 - Removed browser speech synthesis entirely: missing or failed recordings show a clear message instead of changing voices.
 - Expanded the audio generation targets to sentence examples, dialogue turns and conjugation forms.
 - Audio is generated in independently cached batches and published only after all batches validate.
+
+## 2026-11-29 · Playback coverage and update reliability
+
+- Fingerprint browser assets together and offer a refresh when a new deployment is detected.
+- Preserve the verified duplicate filter, including invisible-character cleanup.
+- Include every exported example and pronominal variant in the audio manifest; require exact coverage before publication.

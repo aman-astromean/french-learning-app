@@ -3,6 +3,7 @@ import hashlib,json,re
 from pathlib import Path
 root=Path(__file__).resolve().parent
 files=[*sorted(root.glob('*.js')),root/'styles.css']
+if (root/'audio/index.json').is_file(): files.append(root/'audio/index.json')
 version=hashlib.sha256(b''.join(p.read_bytes() for p in files)).hexdigest()[:16]
 for p in root.glob('*.js'):
     s=p.read_text()

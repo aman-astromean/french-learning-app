@@ -8,7 +8,7 @@ let ticket = 0;
 // Preload just the index. Audio is downloaded only when the learner presses play.
 export function loadPronunciation() {
   if (clips) return Promise.resolve(true);
-  indexRequest ||= fetch('./audio/index.json').then(async response => {
+  indexRequest ||= fetch('./audio/index.json',{cache:'no-store'}).then(async response => {
     if (!response.ok) return false;
     const data = await response.json();
     if (data.voice !== 'ff_siwis' || !data.clips) return false;
@@ -59,7 +59,12 @@ export async function playPronunciation(button) {
       return;
     }
   }
-  const clip = Object.hasOwn(clips, text) ? clips[text] : '';
+  if (!Object.hasOwn(clips,text)) {
+    clips=undefined;
+    await loadPronunciation();
+    if(current!==ticket)return;
+  }
+  const clip = clips && Object.hasOwn(clips, text) ? clips[text] : '';
   if (typeof clip === 'string' && /^[a-f0-9]{24}\.mp3$/.test(clip)) {
     const audio = new Audio(`./audio/${clip}`);
     audio.playbackRate = slow ? 0.75 : 1;

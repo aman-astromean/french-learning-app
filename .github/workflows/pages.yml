@@ -108,6 +108,8 @@ jobs:
           python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.7.1'
           python -m pip install 'kokoro==0.9.4' 'misaki[en]==0.9.4' 'transformers==4.51.3' 'imageio-ffmpeg==0.6.0'
           python web/generate_pronunciation.py
+      - name: Version browser assets
+        run: python3 web/version_assets.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

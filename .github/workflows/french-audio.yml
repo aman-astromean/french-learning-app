@@ -57,6 +57,7 @@ jobs:
           HF_HUB_DISABLE_XET: '1'
           HF_HUB_DOWNLOAD_TIMEOUT: '30'
         run: |
+          if AUDIO_VERIFY_CACHE=1 python3 web/generate_pronunciation.py; then exit 0; fi
           python3 -m venv "$RUNNER_TEMP/voice"
           source "$RUNNER_TEMP/voice/bin/activate"
           pip install --retries 2 --timeout 30 --index-url https://download.pytorch.org/whl/cpu 'torch==2.7.1'

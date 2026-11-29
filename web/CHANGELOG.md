@@ -37,3 +37,9 @@
 - Ignore cosmetic differences in case, whitespace and apostrophe style.
 - Preserve accents, punctuation, different translations and explicit context differences.
 - Keep original lesson cards and learner history unchanged.
+
+## 2026-11-29 · Consistent pronunciation voice
+
+- Removed browser speech synthesis entirely: missing or failed recordings show a clear message instead of changing voices.
+- Expanded the audio generation targets to sentence examples, dialogue turns and conjugation forms.
+- Audio is generated in independently cached batches and published only after all batches validate.

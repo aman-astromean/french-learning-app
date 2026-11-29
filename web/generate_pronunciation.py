@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Generate a reproducible French neural audio bank for static hosting."""
+import os
 import hashlib
 import json
 import sqlite3
@@ -19,14 +20,22 @@ def normalize(text):
 
 def targets(db):
     queries = (
-        'SELECT example_fr FROM pronunciation_items WHERE lesson_id<=14 ORDER BY lesson_id,position',
-        'SELECT example_fr FROM lessons WHERE day_number<=14 AND example_fr IS NOT NULL ORDER BY day_number',
+        'SELECT example_fr FROM pronunciation_items ORDER BY lesson_id,position',
+        'SELECT example_fr FROM lessons WHERE example_fr IS NOT NULL ORDER BY day_number',
         'SELECT front FROM flashcards WHERE direction=\'fr_en\' ORDER BY id',
         'SELECT french FROM conversation_words ORDER BY rank',
         'SELECT french FROM lexemes',
         'SELECT infinitive FROM verbs',
         'SELECT lemma FROM pronominal_verbs',
         'SELECT form FROM lexical_inflections',
+        'SELECT example_fr FROM conversation_words',
+        'SELECT example_fr FROM sentence_patterns',
+        'SELECT utterance_fr FROM dialogue_turns',
+        'SELECT form FROM conjugations',
+        'SELECT form FROM conjugation_variants',
+        'SELECT form FROM verb_participles',
+        'SELECT form FROM pronominal_conjugations',
+
     )
     return sorted({normalize(text) for query in queries for (text,) in db.execute(query) if text.strip() and '/' not in text})
 
@@ -44,6 +53,10 @@ def main():
 
     with sqlite3.connect(HERE.parent/'french_course/french_course.sqlite') as db:
         phrases = targets(db)
+    shards=int(os.environ.get('AUDIO_SHARDS','1'))
+    shard=int(os.environ.get('AUDIO_SHARD','0'))
+    assert 0 <= shard < shards
+    phrases=[t for t in phrases if int(hashlib.sha256(t.encode()).hexdigest(),16)%shards==shard]
     out = HERE/'audio'
     out.mkdir(exist_ok=True)
     clips = {}

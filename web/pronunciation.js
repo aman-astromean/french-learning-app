@@ -27,7 +27,6 @@ export function stopPronunciation() {
   const previous = active;
   active = undefined;
   if (previous?.audio) previous.audio.pause();
-  if (previous?.utterance) window.speechSynthesis.cancel();
   previous?.button.setAttribute('aria-pressed', 'false');
   if (previous) message('');
 }
@@ -78,21 +77,5 @@ export async function playPronunciation(button) {
       return;
     }
   }
-  const synth = window.speechSynthesis;
-  const voices = synth?.getVoices().filter(v => /^fr(?:[-_]|$)/i.test(v.lang)) || [];
-  const voice = voices.find(v => /^fr[-_]fr$/i.test(v.lang) && v.default)
-    || voices.find(v => /^fr[-_]fr$/i.test(v.lang)) || voices.find(v => v.default) || voices[0];
-  if (!voice || !window.SpeechSynthesisUtterance) {
-    finish('No French device voice is available. Enable a French speech voice in your device settings or try another browser.');
-    return;
-  }
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.voice = voice;
-  utterance.lang = voice.lang || locale;
-  utterance.rate = slow ? 0.72 : 1;
-  utterance.onend = () => finish();
-  utterance.onerror = () => finish('The French device voice could not play. Try again or check your speech settings.');
-  start({utterance}, `Device voice · ${voice.lang}`);
-  try { synth.speak(utterance); }
-  catch { finish('The French device voice could not play. Check your speech settings.'); }
+  finish('The French recording for this text is not available yet. Please try again after the audio update.');
 }

@@ -49,3 +49,5 @@
 - Fingerprint browser assets together and offer a refresh when a new deployment is detected.
 - Preserve the verified duplicate filter, including invisible-character cleanup.
 - Include every exported example and pronominal variant in the audio manifest; require exact coverage before publication.
+
+- Further duplicate audit: merge plain/IPA-only versions of the same meaning while retaining the phonetic guidance; preserve genuinely different IPA variants.

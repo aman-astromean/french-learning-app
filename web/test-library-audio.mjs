@@ -12,6 +12,10 @@ const pairs=[
  {id:8,front:'où',back:'where'}
 ];
 assert.equal(uniqueFlashcards(pairs).length,6);
+const friend=uniqueFlashcards([{id:1,front:'ami',back:'friend'},{id:2,front:'ami',back:'/ami/ · friend'}]);
+assert.equal(friend.length,1);
+assert.equal(friend[0].back,'/ami/ · friend');
+assert.equal(uniqueFlashcards([{id:1,front:'mot',back:'/mo/ · word'},{id:2,front:'mot',back:'/mɔ/ · word'}]).length,2);
 const status={};let deviceCalls=0,indexReads=0,plays=[];
 globalThis.document={querySelector:()=>status};
 globalThis.window={speechSynthesis:{speak(){deviceCalls++;throw Error('Device speech must not be used');}}};

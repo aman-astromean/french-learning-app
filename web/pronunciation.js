@@ -8,7 +8,7 @@ let ticket = 0;
 // Preload just the index. Audio is downloaded only when the learner presses play.
 export function loadPronunciation() {
   if (clips) return Promise.resolve(true);
-  indexRequest ||= fetch('./audio/index.json',{cache:'no-store'}).then(async response => {
+  indexRequest ||= fetch('./audio/index.json?updated='+Date.now(),{cache:'no-store'}).then(async response => {
     if (!response.ok) return false;
     const data = await response.json();
     if (data.voice !== 'ff_siwis' || !data.clips) return false;
